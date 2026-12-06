@@ -221,7 +221,7 @@ load();render();anim();
   <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,deleteUser}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,reload}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import{getFirestore,doc,setDoc,deleteDoc,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyBHSWeOGzaBJu3B1jcvVrzpHerduSCjoV0",
@@ -272,12 +272,12 @@ const lerr=m=>{const x=document.getElementById('l_err');if(x)x.textContent=m||''
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!ok)return;const a=b.dataset.a;
 const em=document.getElementById('l_e').value.trim(),pw=document.getElementById('l_p').value;
 const fail=x=>lerr(ERR[x.code]||'Error: '+(x.code||'unknown'));
-if(a==='lin'){lerr('');signInWithEmailAndPassword(auth,em,pw).catch(fail)}
-else if(a==='lup'){lerr('');createUserWithEmailAndPassword(auth,em,pw).catch(fail)}
+if(a==='lin'){lerr('');signInWithEmailAndPassword(auth,em,pw).then(c=>{if(!c.user.emailVerified){return sendEmailVerification(c.user).catch(()=>{}).then(()=>signOut(auth)).then(()=>lerr('Email not verified yet. We sent a new link (check spam). Open it, then tap Sign in again.'))}}).catch(fail)}
+else if(a==='lup'){lerr('');createUserWithEmailAndPassword(auth,em,pw).then(c=>sendEmailVerification(c.user).then(()=>signOut(auth))).then(()=>lerr('Verification link sent to your email (check spam). Open it, then tap Sign in.')).catch(fail)}
 else if(a==='lfp'){if(!em)return lerr('Type your email above first.');sendPasswordResetEmail(auth,em).then(()=>lerr('Reset email sent. Check your inbox and spam.')).catch(fail)}});
     if(ok){
       const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
-onAuthStateChanged(auth,u=>{user=u;if(unsub){unsub();unsub=null}ref=null; 
+onAuthStateChanged(auth,u=>{if(u&&!u.emailVerified&&u.providerData.some(p=>p.providerId==='password'))u=null;user=u;if(unsub){unsub();unsub=null}ref=null; 
                     if(u){ref=doc(db,'users',u.uid);setStatus('Connecting...');unsub=onSnapshot(ref,onSnap,err=>setStatus('Sync error: '+(err.code||'error')))}
 document.getElementById('login').classList.remove('wait');document.getElementById('login').classList.toggle('on',!u);window.render()})}
 else window.render();
