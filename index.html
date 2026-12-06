@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4a76ee">
+<title>Attendance</title>
+<style>
+:root{--bg:#141824;--card:#20263a;--chip:#323b55;--text:#f2f4fa;--mut:#9aa3bd;--blue:#4a76ee;--green:#4fa066;--orange:#e0993b;--red:#c5453f;--pink:#d05591;--bar:#33405e}
+[data-theme=light]{--bg:#eef1f8;--card:#fff;--chip:#e3e8f5;--text:#1b2133;--mut:#5d6684;--bar:#d9dfef}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,Roboto,sans-serif}
+header{background:var(--blue);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:8px}
+header .t{flex:1;min-width:0}
+header h1{font-size:21px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header small{opacity:.85}
+.hb{background:rgba(255,255,255,.22);color:#fff;border:0;border-radius:14px;padding:12px 14px;font-size:15px}
+.hb:disabled{opacity:.45}
+main{flex:1;overflow:auto;padding:14px 14px 110px}
+#view{max-width:640px;margin:auto}
+nav{display:flex;gap:4px;background:var(--card);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:0;background:none;color:var(--text);padding:15px 4px;border-radius:16px;font-size:15px}
+nav button.on{background:var(--chip);color:#6f93ff}
+.card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:12px}
+.card h2{margin:0 0 6px;font-size:22px}
+.card h3{margin:0 0 10px;font-size:16px;color:var(--blue)}
+.card p{margin:8px 0}
+.mut{color:var(--mut)}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+.btn{border:0;border-radius:16px;padding:14px 10px;font-size:16px;color:var(--text);background:var(--chip)}
+.btn.blue,.btn.green,.btn.orange,.btn.red,.btn.pink,.btn[style],.gbtn.on{color:#fff}
+.blue{background:var(--blue)}.green{background:var(--green)}.orange{background:var(--orange)}.red{background:var(--red)}
+.big{display:block;width:100%;margin-bottom:10px;padding:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.stat{border-radius:22px;padding:16px;color:#fff}
+.stat b{display:block;font-size:40px;line-height:1.1}
+.bar{display:flex;align-items:center;gap:10px;margin:12px 0}
+.bar span{width:70px}
+.trk{flex:1;height:12px;background:var(--bar);border-radius:9px;overflow:hidden}
+.trk i{display:block;height:100%;border-radius:9px}
+.bar b{min-width:30px;text-align:right}
+.search{display:flex;align-items:center;gap:10px;background:var(--chip);border-radius:999px;padding:0 20px}
+.search input{flex:1;min-width:0;background:none;border:0;color:inherit;font-size:17px;padding:17px 0;outline:0}
+.chip{flex:1;border:0;border-radius:999px;padding:15px 4px;background:var(--card);color:var(--text);font-size:15px}
+.chip.on{background:var(--blue);color:#fff}
+.pc{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;background:var(--card);color:var(--text);border-radius:20px;padding:18px;margin-bottom:10px;font-size:17px;text-align:left}
+.pc .n{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.bd{border-radius:999px;padding:6px 12px;font-size:13px;color:#fff;flex:none}
+#fab{display:none;position:fixed;right:20px;bottom:calc(86px + env(safe-area-inset-bottom));width:68px;height:68px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:44px;line-height:1;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+#modal.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:90dvh;overflow:auto}
+.sheet h2{margin:0 0 12px}
+.in{display:block;width:100%;background:var(--chip);color:var(--text);border:0;border-radius:14px;padding:14px;font-size:16px;margin:0 0 10px;font-family:inherit}
+.gbtn.on{background:var(--blue)}.gbtn.f.on{background:var(--pink)}
+#toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000c;color:#fff;padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:86%;text-align:center;z-index:5}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header><div class="t"><h1 id="hn"></h1><small id="hd"></small></div><button class="hb" id="un" data-a="undo">Undo</button><button class="hb" id="re" data-a="redo">Redo</button><button class="hb" data-a="save">Save</button></header>
+<main><div id="view"></div></main>
+<button id="fab" data-a="add" aria-label="Add participant">+</button>
+<nav><button data-a="tab" data-v="home">Home</button><button data-a="tab" data-v="part">Participants</button><button data-a="tab" data-v="sum">Summary</button><button data-a="tab" data-v="set">Settings</button></nav>
+<div id="modal"></div><div id="toast"></div><input type="file" id="rf" accept=".json,application/json" hidden>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='attendance_v1',ST=['Present','Late','Absent'],COL={Present:'var(--green)',Late:'var(--orange)',Absent:'var(--red)'};
+const SORTS=['Name A to Z','Name Z to A','Newest first','Oldest first','By status'];
+const nm=(a,b)=>a[1].name.localeCompare(b[1].name,undefined,{sensitivity:'base'}),ORD={Present:0,Late:1,Absent:2},cr=x=>x[1].created||0;
+const CMP=[nm,(a,b)=>nm(b,a),(a,b)=>cr(b)-cr(a),(a,b)=>cr(a)-cr(b),(a,b)=>ORD[a[1].status]-ORD[b[1].status]||nm(a,b)];
+let S,undo=[],redo=[],tab='home',filter='all',q='',sortI=0;
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const hhmm=()=>new Date().toTimeString().slice(0,5);
+const fresh=()=>({events:{E1:{name:'My Event',date:today(),locked:false,next_id:1,participants:{}}},current:'E1',next_event:2});
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.events||!S.events[S.current])S=Object.assign(fresh(),{theme:'dark'});S.theme=S.theme||'dark'}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const ev=()=>S.events[S.current],P=()=>ev().participants;
+const core=()=>JSON.stringify({events:S.events,current:S.current,next_event:S.next_event});
+function setCore(j){const d=JSON.parse(j);S.events=d.events;S.current=d.current;S.next_event=d.next_event}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)}
+function mut(fn,force){if(ev().locked&&!force){toast('This event is locked. Tap Unlock on Home to edit.');return false}undo.push(core());if(undo.length>50)undo.shift();redo=[];fn();save();render();return true}
+function doUndo(){if(!undo.length)return;redo.push(core());setCore(undo.pop());save();render()}
+function doRedo(){if(!redo.length)return;undo.push(core());setCore(redo.pop());save();render()}
+const cnt=l=>({n:l.length,P:l.filter(p=>p.status=='Present').length,L:l.filter(p=>p.status=='Late').length,A:l.filter(p=>p.status=='Absent').length});
+const rate=c=>c.n?((c.P+c.L)/c.n*100).toFixed(1):'0.0';
+const stat=(n,l,c)=>`<div class="stat" style="background:var(--${c})"><b>${n}</b>${l}</div>`;
+const bar=(l,n,t,c)=>`<div class="bar"><span>${l}</span><div class="trk"><i style="width:${t?n/t*100:0}%;background:var(--${c})"></i></div><b>${n}</b></div>`;
+function modal(h){$('#modal').innerHTML='<div class="sheet">'+h+'</div>';$('#modal').classList.add('on')}
+function closeM(){$('#modal').classList.remove('on');$('#modal').innerHTML=''}
+const VIEWS={
+home(){const e=ev(),a=Object.values(P()),c=cnt(a),m=a.filter(p=>p.gender=='Male').length,f=a.filter(p=>p.gender=='Female').length;
+return `<div class="card"><h2>${esc(e.name)}</h2><p class="mut">Date: ${esc(e.date)}</p><p class="mut">Status: ${e.locked?'Locked':'Open'}</p><div class="row"><button class="btn blue" data-a="events">Events</button><button class="btn" data-a="editev">Edit event</button><button class="btn orange" data-a="lock">${e.locked?'Unlock':'Lock'}</button></div></div>
+<div class="grid">${stat(c.n,'Total','blue')}${stat(c.P,'Present','green')}${stat(c.L,'Late','orange')}${stat(c.A,'Absent','red')}${stat(m,'Male','blue')}${stat(f,'Female','pink')}</div>
+<div class="card"><h3>Attendance rate: ${rate(c)}%</h3>${bar('',c.P+c.L,c.n,'green')}</div>
+<button class="btn blue big" data-a="add">Add participant</button><button class="btn big" data-a="viewall">View all (A to Z)</button>`},
+part(){return `<div class="search"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><input id="q" placeholder="Search name, contact or email" value="${esc(q)}"></div>
+<div class="row" id="chips" style="margin:12px 0"></div>
+<div class="row" style="margin-bottom:12px"><button class="btn" id="sortb" data-a="sort"></button><button class="btn" data-a="bulk">Bulk add</button><button class="btn red" data-a="delall">Delete all</button></div><div id="list"></div>`},
+sum(){const a=Object.values(P()),c=cnt(a),m=cnt(a.filter(p=>p.gender=='Male')),f=cnt(a.filter(p=>p.gender=='Female')),u=cnt(a.filter(p=>!p.gender));
+return `<div class="card"><h3>Attendance rate: ${rate(c)}%</h3>${bar('Present',c.P,c.n,'green')}${bar('Late',c.L,c.n,'orange')}${bar('Absent',c.A,c.n,'red')}</div>
+<div class="card"><h3>Overall participants</h3><h2>Total: ${c.n}</h2>${bar('Male',m.n,c.n,'blue')}${bar('Female',f.n,c.n,'pink')}${bar('Not set',u.n,c.n,'mut')}</div>
+<div class="card"><h3>By gender</h3>${[['Male',m],['Female',f],['Not set',u]].map(([l,x])=>`<p>${l} (${x.n})<br>Present ${x.P} | Late ${x.L} | Absent ${x.A}</p>`).join('')}</div>
+<div class="card"><h3>Attendance history</h3>${Object.values(S.events).map(v=>{const x=cnt(Object.values(v.participants));return `<p>${esc(v.name)}<br>${esc(v.date)} | ${x.n} people | P ${x.P} L ${x.L} A ${x.A} | ${rate(x)}%</p>`}).join('')}</div>
+<div class="row"><button class="btn blue" data-a="copy">Copy summary text</button><button class="btn green" data-a="csv">Export CSV</button></div>`},
+set(){return `<div class="card"><h3>Appearance</h3><div class="row"><button class="btn ${S.theme=='dark'?'blue':''}" data-a="theme" data-v="dark">Dark</button><button class="btn ${S.theme=='light'?'blue':''}" data-a="theme" data-v="light">Light</button></div></div>
+<div class="card"><h3>Data</h3><div class="row" style="margin-bottom:10px"><button class="btn blue" data-a="save">Save now</button><button class="btn" data-a="csv">Export CSV</button></div><div class="row" style="margin-bottom:10px"><button class="btn green" data-a="backup">Backup</button><button class="btn orange" data-a="restore">Restore</button></div><button class="btn red big" data-a="clear">Clear all data</button><p class="mut">Backup saves a file to your Downloads. Restore also reads backups made by your Pydroid app.</p></div>`}};
+function render(){document.documentElement.dataset.theme=S.theme;const e=ev();$('#hn').textContent=e.name;$('#hd').textContent=e.date+(e.locked?' (locked)':'');$('#un').disabled=!undo.length;$('#re').disabled=!redo.length;
+$('#view').innerHTML=VIEWS[tab]();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==tab));$('#fab').style.display=tab=='part'?'flex':'none';if(tab=='part')renderList()}
+function renderList(){let ents=Object.entries(P());const cc=k=>k=='all'?ents.length:ents.filter(x=>x[1].status==k).length;
+$('#chips').innerHTML=['all','Present','Late','Absent'].map(k=>`<button class="chip ${filter==k?'on':''}" data-a="filter" data-v="${k}">${k=='all'?'All':k} ${cc(k)}</button>`).join('');
+$('#sortb').textContent='Sort: '+SORTS[sortI];const s=q.trim().toLowerCase();
+const all=ents.length;ents=ents.filter(([,p])=>(filter=='all'||p.status==filter)&&(!s||[p.name,p.contact,p.email].join(' ').toLowerCase().includes(s))).sort(CMP[sortI]);
+$('#list').innerHTML=ents.length?ents.map(([k,p])=>`<button class="pc" data-a="open" data-id="${esc(k)}"><span class="n">${esc(p.name)}</span><span class="bd" style="background:${COL[p.status]}">${p.status}</span></button>`).join(''):`<p class="mut" style="text-align:center;margin-top:40px">${all?'No match.':'No participants yet. Tap + to add.'}</p>`}
+function pform(id){const p=id?P()[id]:{name:'',contact:'',email:'',gender:''};
+modal(`<h2>${id?'Edit participant':'Add participant'}</h2><input class="in" id="f_n" placeholder="Full name" value="${esc(p.name)}"><input class="in" id="f_c" type="tel" placeholder="Contact number" value="${esc(p.contact)}"><input class="in" id="f_e" type="email" placeholder="Email (optional)" value="${esc(p.email)}"><div class="row" style="margin-bottom:12px"><button class="btn gbtn ${p.gender=='Male'?'on':''}" data-a="g" data-v="Male">Male</button><button class="btn gbtn f ${p.gender=='Female'?'on':''}" data-a="g" data-v="Female">Female</button></div><div class="row"><button class="btn" data-a="close">Cancel</button><button class="btn blue" data-a="savep" data-id="${esc(id||'')}">Save</button></div>`)}
+function detail(id){const p=P()[id];if(!p)return;
+modal(`<h2>${esc(p.name)}</h2><span class="bd" style="background:${COL[p.status]}">${p.status}</span><p class="mut">Contact: ${esc(p.contact)||'-'}<br>Email: ${esc(p.email)||'-'}<br>Gender: ${p.gender||'Not set'}<br>Check-in: ${esc(p.time)||'-'}</p><div class="row" style="margin-bottom:10px">${ST.map(s=>`<button class="btn" style="background:${COL[s]}" data-a="setst" data-id="${esc(id)}" data-v="${s}">${s}</button>`).join('')}</div><div class="row"><button class="btn" data-a="edit" data-id="${esc(id)}">Edit</button><button class="btn red" data-a="rem" data-id="${esc(id)}">Remove</button><button class="btn" data-a="close">Close</button></div>`)}
+function evList(){modal(`<h2>Events</h2>${Object.entries(S.events).map(([k,v])=>`<button class="btn big ${k==S.current?'blue':''}" data-a="pick" data-id="${esc(k)}">${esc(v.name)} - ${esc(v.date)} (${Object.keys(v.participants).length})</button>`).join('')}<button class="btn green big" data-a="newev">New event</button><button class="btn big" data-a="close">Close</button>`)}
+function evForm(){const e=ev();modal(`<h2>Edit event</h2><input class="in" id="e_n" placeholder="Event name" value="${esc(e.name)}"><input class="in" id="e_d" type="date" value="${esc(e.date)}"><div class="row"><button class="btn" data-a="close">Cancel</button><button class="btn blue" data-a="saveev">Save</button></div><button class="btn red big" style="margin:10px 0 0" data-a="delev">Delete this event</button>`)}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const fname=()=>ev().name.replace(/[^\w-]+/g,'_');
+function exportCsv(){const rows=[['Name','Contact','Email','Gender','Status','Check-in']].concat(Object.entries(P()).sort(nm).map(([,p])=>[p.name,p.contact,p.email,p.gender,p.status,p.time]));
+download('attendance_'+fname()+'_'+ev().date+'.csv','\ufeff'+rows.map(r=>r.map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv')}
+function sumText(){const e=ev(),a=Object.values(P()),c=cnt(a),L=[e.name+' ('+e.date+')','Total: '+c.n+' | Present: '+c.P+' | Late: '+c.L+' | Absent: '+c.A,'Attendance rate: '+rate(c)+'%'];
+[['Male','Male'],['Female','Female'],['Not set','']].forEach(([l,g])=>{const x=cnt(a.filter(p=>(p.gender||'')==g));L.push(l+' ('+x.n+'): Present '+x.P+', Late '+x.L+', Absent '+x.A)});return L.join('\n')}
+function copyText(t){const ok=()=>toast('Summary copied');function fb(){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(x){toast('Could not copy.')}a.remove()}
+if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,fb);else fb()}
+const stOf=s=>ST.find(x=>x.toLowerCase()==String(s||'').toLowerCase())||'Absent';
+function norm(d){if(!d||!d.events)throw 0;const ev={};for(const[k,v]of Object.entries(d.events)){let ps=v.participants||{};if(Array.isArray(ps)){const o={};ps.forEach((p,i)=>o['P'+(i+1)]=p);ps=o}const out={};let i=0;
+for(const[id,p]of Object.entries(ps)){out[id]={name:String(p.name||''),contact:String(p.contact||p.phone||''),email:String(p.email||''),gender:/^m/i.test(p.gender||'')?'Male':/^f/i.test(p.gender||'')?'Female':'',status:stOf(p.status),time:String(p.time||p.checkin||''),created:p.created||i++}}
+ev[k]={name:v.name||'Event',date:v.date||today(),locked:!!v.locked,next_id:v.next_id||Object.keys(out).length+1,participants:out}}
+const keys=Object.keys(ev);if(!keys.length)throw 0;return{events:ev,current:ev[d.current]?d.current:keys[0],next_event:d.next_event||keys.length+1}}
+function act(a,d,t){
+if(['add','edit','bulk','delall','setst','rem'].includes(a)&&ev().locked)return toast('This event is locked. Tap Unlock on Home to edit.');
+switch(a){
+case 'tab':tab=d.v;render();$('main').scrollTop=0;break;
+case 'undo':doUndo();break;
+case 'redo':doRedo();break;
+case 'save':save();toast('Saved');break;
+case 'close':closeM();break;
+case 'events':evList();break;
+case 'pick':S.current=d.id;save();closeM();render();break;
+case 'newev':{const n=prompt('Event name?');if(n&&n.trim()){closeM();mut(()=>{const k='E'+S.next_event++;S.events[k]={name:n.trim(),date:today(),locked:false,next_id:1,participants:{}};S.current=k},true)}break}
+case 'editev':evForm();break;
+case 'saveev':{const n=$('#e_n').value.trim(),dt=$('#e_d').value||today();if(!n)return toast('Enter an event name.');closeM();mut(()=>{ev().name=n;ev().date=dt},true);break}
+case 'delev':if(Object.keys(S.events).length<2)return toast('You need at least one event.');if(confirm('Delete this event and its participants?')){closeM();mut(()=>{delete S.events[S.current];S.current=Object.keys(S.events)[0]},true)}break;
+case 'lock':mut(()=>{ev().locked=!ev().locked},true);break;
+case 'add':pform();break;
+case 'edit':pform(d.id);break;
+case 'g':{const on=t.classList.contains('on');document.querySelectorAll('.gbtn').forEach(b=>b.classList.remove('on'));if(!on)t.classList.add('on');break}
+case 'savep':{const n=$('#f_n').value.trim(),c=$('#f_c').value.trim(),m=$('#f_e').value.trim(),g=(document.querySelector('.gbtn.on')||{dataset:{}}).dataset.v||'';
+if(!n||!c)return toast('Name and contact number are required.');
+if(Object.entries(P()).some(([k,p])=>k!=d.id&&p.name.toLowerCase()==n.toLowerCase()))return toast('That name is already in the list.');
+closeM();mut(()=>{if(d.id){Object.assign(P()[d.id],{name:n,contact:c,email:m,gender:g})}else{const e=ev();let k;do{k='P'+e.next_id++}while(k in e.participants);e.participants[k]={name:n,contact:c,email:m,gender:g,status:'Absent',time:'',created:Date.now()}}});break}
+case 'open':detail(d.id);break;
+case 'setst':closeM();mut(()=>{const p=P()[d.id];p.status=d.v;p.time=d.v=='Absent'?'':hhmm()});break;
+case 'rem':if(confirm('Remove this participant?')){closeM();mut(()=>{delete P()[d.id]})}break;
+case 'filter':filter=d.v;renderList();break;
+case 'sort':sortI=(sortI+1)%SORTS.length;renderList();break;
+case 'bulk':modal(`<h2>Bulk add</h2><p class="mut">One person per line: Name, Contact number</p><textarea class="in" id="bk" rows="8" placeholder="Ana Cruz, 09171234567&#10;Ben Reyes, 09181234567"></textarea><div class="row"><button class="btn" data-a="close">Cancel</button><button class="btn blue" data-a="dobulk">Add all</button></div>`);break;
+case 'dobulk':{const lines=$('#bk').value.split('\n').map(s=>s.trim()).filter(Boolean),names=new Set(Object.values(P()).map(p=>p.name.toLowerCase())),add=[];let skip=0;
+lines.forEach(l=>{const[n,c]=l.split(',').map(s=>s.trim());if(!n||names.has(n.toLowerCase())){skip++;return}names.add(n.toLowerCase());add.push([n,c||''])});
+if(!add.length)return toast('Nothing new to add.');closeM();
+mut(()=>{const e=ev();add.forEach(([n,c],i)=>{let k;do{k='P'+e.next_id++}while(k in e.participants);e.participants[k]={name:n,contact:c,email:'',gender:'',status:'Absent',time:'',created:Date.now()+i}})});
+toast('Added '+add.length+(skip?', skipped '+skip:''));break}
+case 'delall':if(confirm('Delete all participants in this event? You can still undo.'))mut(()=>{ev().participants={}});break;
+case 'viewall':tab='part';filter='all';q='';sortI=0;render();break;
+case 'theme':S.theme=d.v;save();render();break;
+case 'csv':exportCsv();break;
+case 'backup':download('attendance_backup.json',JSON.stringify(Object.assign({version:2},JSON.parse(core())),null,1),'application/json');break;
+case 'restore':$('#rf').click();break;
+case 'clear':if(confirm('Delete ALL events and participants? Make a backup first.'))mut(()=>{const f=fresh();S.events=f.events;S.current=f.current;S.next_event=f.next_event},true);break;
+case 'copy':copyText(sumText());break}}
+document.addEventListener('click',e=>{if(e.target.id==='modal')return closeM();const t=e.target.closest('[data-a]');if(t)act(t.dataset.a,t.dataset,t)});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;renderList()}});
+$('#rf').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+r.onload=()=>{let d;try{d=norm(JSON.parse(r.result))}catch(x){return toast('That file is not a valid backup.')}
+if(!confirm('Replace all current data with this backup?'))return;mut(()=>{S.events=d.events;S.current=d.current;S.next_event=d.next_event},true);toast('Backup restored')};
+r.readAsText(f);e.target.value=''});
+load();render();
+</script>
+</body>
+</html>
