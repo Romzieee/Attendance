@@ -71,6 +71,13 @@ nav button.on{background:var(--chip);color:#6f93ff}
 #fab:active{transform:scale(.88)}
 #modal.on{animation:fadeIn .2s}
 #modal.on .sheet{animation:sheetUp .28s ease}
+#login{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px;overflow:auto}
+#login.on{display:flex}
+#login .box{width:100%;max-width:400px}
+#login h1{margin:0 0 4px;font-size:30px}
+#login .err{color:#ff7b75;min-height:20px;margin:0 0 8px;font-size:14px}
+#login .lk{background:none;border:0;color:var(--blue);padding:10px;font-size:15px}
+.or{text-align:center;color:var(--mut);margin:12px 0}
 </style>
 </head>
 <body>
@@ -79,7 +86,19 @@ nav button.on{background:var(--chip);color:#6f93ff}
 <button id="fab" data-a="add" aria-label="Add participant">+</button>
 <nav><button data-a="tab" data-v="home">Home</button><button data-a="tab" data-v="part">Participants</button><button data-a="tab" data-v="sum">Summary</button><button data-a="tab" data-v="set">Settings</button></nav>
 <div id="modal"></div><div id="toast"></div><input type="file" id="rf" accept=".json,application/json" hidden>
-<script>
+<div id="login"><div class="box"><div class="card">
+<h1>Attendance</h1>
+<p class="mut">Sign in to continue</p>
+<button class="btn blue big" data-a="gin">Sign in with Google</button>
+<div class="or">or</div>
+<input class="in" id="l_e" type="email" placeholder="Email" autocomplete="email">
+<input class="in" id="l_p" type="password" placeholder="Password" autocomplete="current-password">
+<p class="err" id="l_err"></p>
+<button class="btn blue big" data-a="lin">Sign in</button>
+<button class="btn big" data-a="lup">Create account</button>
+<button class="lk" data-a="lfp">Forgot password?</button>
+</div></div></div>
+  <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='attendance_v1',ST=['Present','Late','Absent'],COL={Present:'var(--green)',Late:'var(--orange)',Absent:'var(--red)'};
@@ -201,7 +220,8 @@ load();render();anim();
   <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,deleteUser}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,doc,setDoc,deleteDoc,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import{getFirestore,doc,setDoc,deleteDoc,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyBHSWeOGzaBJu3B1jcvVrzpHerduSCjoV0",
   authDomain: "attendance-43a60.firebaseapp.com",
@@ -246,11 +266,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 if(a==='gin')signInWithPopup(auth,new GoogleAuthProvider()).catch(x=>{if(x.code!=='auth/popup-closed-by-user'&&x.code!=='auth/cancelled-popup-request')toast('Sign-in failed: '+x.code)});
 else if(a==='gout')signOut(auth);
 else if(a==='gdel')delAcct()});
-if(ok){
-const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
-onAuthStateChanged(auth,u=>{user=u;if(unsub){unsub();unsub=null}ref=null;
-if(u){ref=doc(db,'users',u.uid);setStatus('Connecting...');unsub=onSnapshot(ref,onSnap,err=>setStatus('Sync error: '+(err.code||'error')))}
-window.render()})}
+const ERR={'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with that email.','auth/invalid-email':'Enter a valid email.','auth/email-already-in-use':'That email is already used. Try Sign in.','auth/weak-password':'Password needs at least 6 characters.','auth/missing-password':'Enter your password.','auth/network-request-failed':'No internet connection.','auth/too-many-requests':'Too many tries. Wait a bit and try again.'};
+const lerr=m=>{const x=document.getElementById('l_err');if(x)x.textContent=m||''};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!ok)return;const a=b.dataset.a;
+const em=document.getElementById('l_e').value.trim(),pw=document.getElementById('l_p').value;
+const fail=x=>lerr(ERR[x.code]||'Error: '+(x.code||'unknown'));
+if(a==='lin'){lerr('');signInWithEmailAndPassword(auth,em,pw).catch(fail)}
+else if(a==='lup'){lerr('');createUserWithEmailAndPassword(auth,em,pw).catch(fail)}
+else if(a==='lfp'){if(!em)return lerr('Type your email above first.');sendPasswordResetEmail(auth,em).then(()=>lerr('Reset email sent. Check your inbox and spam.')).catch(fail)}});
+    if(ok){
+      const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
+onAuthStateChanged(auth,u=>{user=u;if(unsub){unsub();unsub=null}ref=null; 
+                    if(u){ref=doc(db,'users',u.uid);setStatus('Connecting...');unsub=onSnapshot(ref,onSnap,err=>setStatus('Sync error: '+(err.code||'error')))}
+document.getElementById('login').classList.toggle('on',!u);window.render()})}
 else window.render();
   </script>
 </body>
