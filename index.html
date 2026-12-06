@@ -202,7 +202,14 @@ load();render();anim();
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,deleteUser}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{getFirestore,doc,setDoc,deleteDoc,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-const firebaseConfig={apiKey:""};
+const firebaseConfig = {
+  apiKey: "AIzaSyBHSWeOGzaBJu3B1jcvVrzpHerduSCjoV0",
+  authDomain: "attendance-43a60.firebaseapp.com",
+  projectId: "attendance-43a60",
+  storageBucket: "attendance-43a60.firebasestorage.app",
+  messagingSenderId: "930762354334",
+  appId: "1:930762354334:web:002a9f99bd6cc84196158f"
+};
 const ok=!!firebaseConfig.apiKey;
 let auth,db,user=null,ref=null,unsub=null,timer=null,deleting=false,status='';
 const oldSave=window.save,oldRender=window.render;
