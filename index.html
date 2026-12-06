@@ -57,6 +57,20 @@ nav button.on{background:var(--chip);color:#6f93ff}
 .gbtn.on{background:var(--blue)}.gbtn.f.on{background:var(--pink)}
 #toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000c;color:#fff;padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:86%;text-align:center;z-index:5}
 #toast.on{opacity:1}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes grow{from{width:0}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+@keyframes fadeIn{from{opacity:0}}
+#view.swap{animation:fadeUp .3s ease}
+#view.swap .pc{animation:fadeUp .35s ease backwards}
+#view.swap .trk i{animation:grow .8s ease .15s backwards}
+.btn,.hb,.chip,.pc,nav button{transition:transform .12s,background .2s,opacity .2s}
+.btn:active,.hb:active,.chip:active,.pc:active,nav button:active{transform:scale(.94)}
+#fab{animation:pop .4s ease}
+#fab:active{transform:scale(.88)}
+#modal.on{animation:fadeIn .2s}
+#modal.on .sheet{animation:sheetUp .28s ease}
 </style>
 </head>
 <body>
@@ -90,6 +104,7 @@ const rate=c=>c.n?((c.P+c.L)/c.n*100).toFixed(1):'0.0';
 const stat=(n,l,c)=>`<div class="stat" style="background:var(--${c})"><b>${n}</b>${l}</div>`;
 const bar=(l,n,t,c)=>`<div class="bar"><span>${l}</span><div class="trk"><i style="width:${t?n/t*100:0}%;background:var(--${c})"></i></div><b>${n}</b></div>`;
 function modal(h){$('#modal').innerHTML='<div class="sheet">'+h+'</div>';$('#modal').classList.add('on')}
+function anim(){const v=$('#view');v.classList.remove('swap');void v.offsetWidth;v.classList.add('swap');v.querySelectorAll('.pc').forEach((el,i)=>el.style.animationDelay=Math.min(i,10)*40+'ms');setTimeout(()=>v.classList.remove('swap'),1200)}
 function closeM(){$('#modal').classList.remove('on');$('#modal').innerHTML=''}
 const VIEWS={
 home(){const e=ev(),a=Object.values(P()),c=cnt(a),m=a.filter(p=>p.gender=='Male').length,f=a.filter(p=>p.gender=='Female').length;
@@ -137,7 +152,7 @@ const keys=Object.keys(ev);if(!keys.length)throw 0;return{events:ev,current:ev[d
 function act(a,d,t){
 if(['add','edit','bulk','delall','setst','rem'].includes(a)&&ev().locked)return toast('This event is locked. Tap Unlock on Home to edit.');
 switch(a){
-case 'tab':tab=d.v;render();$('main').scrollTop=0;break;
+case 'tab':tab=d.v;render();anim();;$('main').scrollTop=0;break;
 case 'undo':doUndo();break;
 case 'redo':doRedo();break;
 case 'save':save();toast('Saved');break;
@@ -181,7 +196,7 @@ $('#rf').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;co
 r.onload=()=>{let d;try{d=norm(JSON.parse(r.result))}catch(x){return toast('That file is not a valid backup.')}
 if(!confirm('Replace all current data with this backup?'))return;mut(()=>{S.events=d.events;S.current=d.current;S.next_event=d.next_event},true);toast('Backup restored')};
 r.readAsText(f);e.target.value=''});
-load();render();
+load();render();anim();
 </script>
 </body>
 </html>
