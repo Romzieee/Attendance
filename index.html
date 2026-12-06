@@ -198,5 +198,53 @@ if(!confirm('Replace all current data with this backup?'))return;mut(()=>{S.even
 r.readAsText(f);e.target.value=''});
 load();render();anim();
 </script>
+  <script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,deleteUser}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,doc,setDoc,deleteDoc,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const firebaseConfig={apiKey:""};
+const ok=!!firebaseConfig.apiKey;
+let auth,db,user=null,ref=null,unsub=null,timer=null,deleting=false,status='';
+const oldSave=window.save,oldRender=window.render;
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+function setStatus(s){status=s;const el=document.getElementById('sst');if(el)el.textContent=s}
+function push(){if(!ref||deleting)return;lsSet('att_dirty','1');setStatus('Saving...');clearTimeout(timer);timer=setTimeout(pushNow,600)}
+function pushNow(){if(!ref||deleting)return;const mine=core();setDoc(ref,{core:mine,theme:S.theme,updated:Date.now()}).then(()=>{if(core()===mine)lsDel('att_dirty');setStatus('Synced')}).catch(e=>setStatus('Not synced: '+(e.code||'error')))}
+function onSnap(snap){
+if(snap.metadata.hasPendingWrites)return;
+const d=snap.data();
+if(d&&d.core===core()){lsDel('att_dirty');setStatus('Synced');return}
+if(!d||!d.core||lsGet("att_dirty")){pushNow();return}
+lsSet('attendance_v1_before_sync',core());
+setCore(d.core);oldSave();undo=[];redo=[];setStatus('Synced');window.render()}
+window.save=function(){oldSave();push()};
+window.render=function(){oldRender();if(tab==='set')card()};
+function card(){
+const v=document.getElementById('view');if(!v)return;
+const d=document.createElement('div');d.className='card';
+let h='<h3>Account</h3>';
+if(!ok)h+='<p class="mut">Online sync is off.</p>';
+else if(!user)h+='<p class="mut">Sign in to keep your data the same on all your devices.</p><button class="btn blue big" data-a="gin">Sign in with Google</button>';
+else h+='<p>'+esc(user.displayName||'')+'<br><span class="mut">'+esc(user.email||'')+'</span></p><p class="mut" id="sst">'+esc(status)+'</p><div class="row"><button class="btn" data-a="gout">Sign out</button><button class="btn red" data-a="gdel">Delete account</button></div>';
+d.innerHTML=h;v.insertBefore(d,v.firstChild)}
+async function delAcct(){
+if(!user||!confirm('Delete your account and all your online data? Your Google account is NOT deleted. Data on this device stays.'))return;
+deleting=true;
+try{await deleteDoc(ref);await deleteUser(user);lsDel('att_dirty');toast('Account deleted')}
+catch(e){deleting=false;toast(e.code==='auth/requires-recent-login'?'Please sign out, sign in again, then delete.':'Could not delete: '+(e.code||'error'));push()}
+deleting=false}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!ok)return;const a=b.dataset.a;
+if(a==='gin')signInWithPopup(auth,new GoogleAuthProvider()).catch(x=>{if(x.code!=='auth/popup-closed-by-user'&&x.code!=='auth/cancelled-popup-request')toast('Sign-in failed: '+x.code)});
+else if(a==='gout')signOut(auth);
+else if(a==='gdel')delAcct()});
+if(ok){
+const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
+onAuthStateChanged(auth,u=>{user=u;if(unsub){unsub();unsub=null}ref=null;
+if(u){ref=doc(db,'users',u.uid);setStatus('Connecting...');unsub=onSnapshot(ref,onSnap,err=>setStatus('Sync error: '+(err.code||'error')))}
+window.render()})}
+else window.render();
+  </script>
 </body>
 </html>
