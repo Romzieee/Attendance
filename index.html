@@ -95,7 +95,8 @@ nav button.on{background:var(--chip);color:#6f93ff}
 <div id="modal"></div><div id="toast"></div><input type="file" id="rf" accept=".json,application/json" hidden>
 <div id="login" class="on wait"><div class="box"><div class="card">
 <h1>Attendance</h1>
-<p class="mut">Sign in to continue</p>
+
+  <p class="mut">Sign in to continue</p>
 <button class="btn blue big" data-a="gin">Sign in with Google</button>
 <div class="or">or</div>
 <input class="in" id="l_e" type="email" placeholder="Email" autocomplete="email">
@@ -105,6 +106,7 @@ nav button.on{background:var(--chip);color:#6f93ff}
 <button class="btn big" data-a="lup">Create account</button>
 <button class="lk" data-a="lfp">Forgot password?</button>
 </div></div></div>
+  <script>window.onerror=function(m,s,l,c){document.body.insertAdjacentHTML('afterbegin','<pre style="position:fixed;top:0;left:0;right:0;z-index:99;background:#000;color:#f66;padding:8px;font-size:13px;white-space:pre-wrap">'+m+' line '+l+':'+c+'</pre>')}</script>
   <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
