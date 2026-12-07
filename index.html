@@ -285,7 +285,8 @@ if(!d||!d.core||lsGet("att_dirty")){pushNow();return}
 lsSet('attendance_v1_before_sync',core());
 setCore(d.core);oldSave();undo=[];redo=[];setStatus('Synced');window.render()}
 window.save=function(){oldSave();push()};
-window.render=function(){oldRender();if(tab==='set')card()};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ref){if(unsub)unsub();unsub=onSnapshot(ref,onSnap,err=>setStatus('Sync error: '+(err.code||'error')))}});
+    window.render=function(){oldRender();if(tab==='set')card()};
 function card(){
 const v=document.getElementById('view');if(!v)return;
 const d=document.createElement('div');d.className='card';
