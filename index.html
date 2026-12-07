@@ -8,6 +8,7 @@
 <link rel="icon" href="cover-malabo.png">
 <link rel="apple-touch-icon" href="cover-malinaw.png">
 <script>window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.dpr=e})</script>
+<script>addEventListener('beforeinstallprompt',e=>{const b=document.createElement('button');b.textContent='Install app';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:9999;background:#4a76ee;color:#fff;border:0;border-radius:20px;padding:12px 20px;font-size:15px';b.onclick=()=>{e.prompt();b.remove()};(document.body||document.documentElement).appendChild(b)})</script>
   <title>Attendance</title>
 <style>
 :root{--bg:#141824;--card:#20263a;--chip:#323b55;--text:#f2f4fa;--mut:#9aa3bd;--blue:#4a76ee;--green:#4fa066;--orange:#e0993b;--red:#c5453f;--pink:#d05591;--bar:#33405e}
