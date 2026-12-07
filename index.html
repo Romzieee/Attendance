@@ -177,7 +177,7 @@ const stOf=s=>ST.find(x=>x.toLowerCase()==String(s||'').toLowerCase())||'Absent'
 function norm(d){if(!d||!d.events)throw 0;const ev={};for(const[k,v]of Object.entries(d.events)){let ps=v.participants||{};if(Array.isArray(ps)){const o={};ps.forEach((p,i)=>o['P'+(i+1)]=p);ps=o}const out={};let i=0;
 for(const[id,p]of Object.entries(ps)){out[id]={name:String(p.name||''),contact:String(p.contact||p.phone||''),email:String(p.email||''),gender:/^m/i.test(p.gender||'')?'Male':/^f/i.test(p.gender||'')?'Female':'',status:stOf(p.status),time:String(p.time||p.checkin||''),created:p.created||i++}}
 ev[k]={name:v.name||'Event',date:v.date||today(),locked:!!v.locked,next_id:v.next_id||Object.keys(out).length+1,participants:out}}
-const keys=Object.keys(ev);if(!keys.length)throw 0;return{events:ev,current:ev[d.current]?d.current:keys[0],next_event:d.next_event||keyObject.values(v.participants));return `<p data-a="hist" data-id="${esc(k)}">${esc(v.name)}<br>${esc(v.date)} | ${x.n} people | P ${x.P} L ${x.L} A ${x.A} | ${rate(x)}%</p>`}).join('')}</div>
+const keys=Object.keys(ev);if(!keys.length)throw 0;return{events:ev,current:ev[d.current]?d.current:keys[0],next_event:d.next_event||keys.length+1}}/*Object.values(v.participants));return `<p data-a="hist" data-id="${esc(k)}">${esc(v.name)}<br>${esc(v.date)} | ${x.n} people | P ${x.P} L ${x.L} A ${x.A} | ${rate(x)}%</p>`}).join('')}</div>
 function modal(h){$('#modal').innerHTML='<div class="sheet">'+h+'</div>';$('#modal').classList.add('on')}
 function anim(){const v=$('#view');v.classList.remove('swap');void v.offsetWidth;v.classList.add('swap');v.querySelectorAll('.pc').forEach((el,i)=>el.style.animationDelay=Math.min(i,10)*40+'ms');setTimeout(()=>v.classList.remove('swap'),1200)}
 function closeM(){$('#modal').classList.remove('on');$('#modal').innerHTML=''}
@@ -225,7 +225,7 @@ function norm(d){if(!d||!d.events)throw 0;const ev={};for(const[k,v]of Object.en
 for(const[id,p]of Object.entries(ps)){out[id]={name:String(p.name||''),contact:String(p.contact||p.phone||''),email:String(p.email||''),gender:/^m/i.test(p.gender||'')?'Male':/^f/i.test(p.gender||'')?'Female':'',status:stOf(p.status),time:String(p.time||p.checkin||''),created:p.created||i++}}
 ev[k]={name:v.name||'Event',date:v.date||today(),locked:!!v.locked,next_id:v.next_id||Object.keys(out).length+1,participants:out}}
 const keys=Object.keys(ev);if(!keys.length)throw 0;return{events:ev,current:ev[d.current]?d.current:keys[0],next_event:d.next_event||keys.length+1}}
-function act(a,d,t){
+*/function act(a,d,t){
 if(['add','edit','bulk','delall','setst','rem'].includes(a)&&ev().locked)return toast('This event is locked. Tap Unlock on Home to edit.');
 switch(a){
 case 'tab':tab=d.v;render();anim();;$('main').scrollTop=0;break;
