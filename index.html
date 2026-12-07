@@ -142,6 +142,7 @@ return `<div class="card"><h3>Attendance rate: ${rate(c)}%</h3>${bar('Present',c
 <div class="card"><h3>Attendance history</h3>${Object.values(S.events).map(v=>{const x=cnt(Object.values(v.participants));return `<p>${esc(v.name)}<br>${esc(v.date)} | ${x.n} people | P ${x.P} L ${x.L} A ${x.A} | ${rate(x)}%</p>`}).join('')}</div>
 <div class="row"><button class="btn blue" data-a="copy">Copy summary text</button><button class="btn green" data-a="csv">Export CSV</button></div>`},
 set(){return `<div class="card"><h3>Appearance</h3><div class="row"><button class="btn ${S.theme=='dark'?'blue':''}" data-a="theme" data-v="dark">Dark</button><button class="btn ${S.theme=='light'?'blue':''}" data-a="theme" data-v="light">Light</button></div></div>
+<div class="card"><h3>Language</h3><div class="row"><button class="btn ${LANG=='en'?'blue':''}" data-a="lang" data-v="en">English</button><button class="btn ${LANG=='fil'?'blue':''}" data-a="lang" data-v="fil">Filipino</button></div></div>
 <div class="card"><h3>Data</h3><div class="row" style="margin-bottom:10px"><button class="btn blue" data-a="save">Save now</button><button class="btn" data-a="csv">Export CSV</button></div><div class="row" style="margin-bottom:10px"><button class="btn green" data-a="backup">Backup</button><button class="btn orange" data-a="restore">Restore</button></div><button class="btn red big" data-a="clear">Clear all data</button><p class="mut">Backup saves a file to your Downloads. Restore also reads backups made by your Pydroid app.</p></div>`}};
 function render(){document.documentElement.dataset.theme=S.theme;const e=ev();$('#hn').textContent=e.name;$('#hd').textContent=e.date+(e.locked?' (locked)':'');$('#un').disabled=!undo.length;$('#re').disabled=!redo.length;
 $('#view').innerHTML=VIEWS[tab]();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==tab));$('#fab').style.display=tab=='part'?'flex':'none';if(tab=='part')renderList()}
@@ -205,7 +206,8 @@ toast('Added '+add.length+(skip?', skipped '+skip:''));break}
 case 'delall':if(confirm('Delete all participants in this event? You can still undo.'))mut(()=>{ev().participants={}});break;
 case 'viewall':tab='part';filter='all';q='';sortI=0;render();break;
 case 'theme':S.theme=d.v;save();render();break;
-case 'csv':exportCsv();break;
+case 'lang':setLang(d.v);render();break;
+  case 'csv':exportCsv();break;
 case 'backup':download('attendance_backup.json',JSON.stringify(Object.assign({version:2},JSON.parse(core())),null,1),'application/json');break;
 case 'restore':$('#rf').click();break;
 case 'clear':if(confirm('Delete ALL events and participants? Make a backup first.'))mut(()=>{const f=fresh();S.events=f.events;S.current=f.current;S.next_event=f.next_event},true);break;
@@ -216,7 +218,18 @@ $('#rf').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;co
 r.onload=()=>{let d;try{d=norm(JSON.parse(r.result))}catch(x){return toast('That file is not a valid backup.')}
 if(!confirm('Replace all current data with this backup?'))return;mut(()=>{S.events=d.events;S.current=d.current;S.next_event=d.next_event},true);toast('Backup restored')};
 r.readAsText(f);e.target.value=''});
-load();render();anim();
+const TR={fil:{'Undo':'I-undo','Redo':'Ulitin','Save':'I-save','Participants':'Mga Kalahok','Summary':'Buod','Settings':'Mga Setting','Language':'Wika'}};
+let LANG='en';try{LANG=localStorage.getItem('att_lang')||'en'}catch(e){}
+const trT=s=>{const d=TR[LANG];const t=s.trim();return d&&d[t]?s.replace(t,()=>d[t]):s};
+const rec=new WeakMap();
+const obs=new MutationObserver(()=>applyLang());
+function applyLang(){obs.disconnect();const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+while(n=w.nextNode()){if(n.parentNode.closest('script,style,textarea'))continue;let r=rec.get(n);if(!r||n.nodeValue!==r.t){r={o:n.nodeValue,t:n.nodeValue};rec.set(n,r)}const v=trT(r.o);r.t=v;if(n.nodeValue!==v)n.nodeValue=v}
+document.querySelectorAll('[placeholder]').forEach(e=>{if(e.dataset.po===undefined)e.dataset.po=e.placeholder;e.placeholder=trT(e.dataset.po)});
+obs.observe(document.body,{childList:true,subtree:true,characterData:true})}
+function setLang(l){LANG=l;try{localStorage.setItem('att_lang',l)}catch(e){}document.documentElement.lang=l;applyLang()}
+applyLang(); 
+    load();render();anim();
 </script>
   <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
