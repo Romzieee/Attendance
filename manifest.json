@@ -7,7 +7,7 @@
 "background_color":"#151826",
 "theme_color":"#5276e8",
 "icons":[
-{"src":"icon-192.png","sizes":"192x192","type":"image/png"},
-{"src":"icon-512.png","sizes":"512x512","type":"image/png"}
+{"src":"cover-malabo.png","sizes":"192x192","type":"image/png"},
+{"src":"cover-malinaw.png","sizes":"512x512","type":"image/png"}
 ]
 }
