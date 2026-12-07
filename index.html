@@ -83,6 +83,7 @@ nav button.on{background:var(--chip);color:#6f93ff}
 #login.wait .box{visibility:hidden}
   .or{text-align:center;color:var(--mut);margin:12px 0}
 #chips{overflow-x:auto;scrollbar-width:none}#chips .chip{flex:0 0 auto;padding:15px 18px}
+  .evd{flex:0 0 auto;padding:18px 14px}
 </style>
 </head>
 <body>
@@ -160,7 +161,7 @@ function pform(id){const p=id?P()[id]:{name:'',contact:'',email:'',gender:''};
 modal(`<h2>${id?'Edit participant':'Add participant'}</h2><input class="in" id="f_n" placeholder="Full name" value="${esc(p.name)}"><input class="in" id="f_c" type="tel" placeholder="Contact number" value="${esc(p.contact)}"><input class="in" id="f_e" type="email" placeholder="Email (optional)" value="${esc(p.email)}"><div class="row" style="margin-bottom:12px"><button class="btn gbtn ${p.gender=='Male'?'on':''}" data-a="g" data-v="Male">Male</button><button class="btn gbtn f ${p.gender=='Female'?'on':''}" data-a="g" data-v="Female">Female</button></div><div class="row"><button class="btn" data-a="close">Cancel</button><button class="btn blue" data-a="savep" data-id="${esc(id||'')}">Save</button></div>`)}
 function detail(id){const p=P()[id];if(!p)return;
 modal(`<h2>${esc(p.name)}</h2><span class="bd" style="background:${COL[p.status]}">${p.status}</span><p class="mut">Contact: ${esc(p.contact)||'-'}<br>Email: ${esc(p.email)||'-'}<br>Gender: ${p.gender||'Not set'}<br>Check-in: ${esc(p.time)||'-'}</p><div class="row" style="margin-bottom:10px">${ST.map(s=>`<button class="btn" style="background:${COL[s]}" data-a="setst" data-id="${esc(id)}" data-v="${s}">${s}</button>`).join('')}</div><div class="row"><button class="btn" data-a="edit" data-id="${esc(id)}">Edit</button><button class="btn red" data-a="rem" data-id="${esc(id)}">Remove</button><button class="btn" data-a="close">Close</button></div>`)}
-function evList(){modal(`<h2>Events</h2>${Object.entries(S.events).map(([k,v])=>`<button class="btn big ${k==S.current?'blue':''}" data-a="pick" data-id="${esc(k)}">${esc(v.name)} - ${esc(v.date)} (${Object.keys(v.participants).length})</button>`).join('')}<button class="btn green big" data-a="newev">New event</button><button class="btn big" data-a="close">Close</button>`)}
+function evList(){modal(`<h2>Events</h2>${Object.entries(S.events).map(([k,v])=>`<div class="row" style="margin-bottom:10px"><button class="btn ${k==S.current?'blue':''}" data-a="pick" data-id="${esc(k)}">${esc(v.name)} - ${esc(v.date)} (${Object.keys(v.participants).length})</button><button class="btn red evd" data-a="delevid" data-id="${esc(k)}">Delete</button></div>`).join('')}<button class="btn green big" data-a="newev">New event</button><button class="btn big" data-a="close">Close</button>`)}
 function evForm(){const e=ev();modal(`<h2>Edit event</h2><input class="in" id="e_n" placeholder="Event name" value="${esc(e.name)}"><input class="in" id="e_d" type="date" value="${esc(e.date)}"><div class="row"><button class="btn" data-a="close">Cancel</button><button class="btn blue" data-a="saveev">Save</button></div><button class="btn red big" style="margin:10px 0 0" data-a="delev">Delete this event</button>`)}
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 const fname=()=>ev().name.replace(/[^\w-]+/g,'_');
@@ -189,7 +190,8 @@ case 'newev':{const n=prompt('Event name?');if(n&&n.trim()){closeM();mut(()=>{co
 case 'editev':evForm();break;
 case 'saveev':{const n=$('#e_n').value.trim(),dt=$('#e_d').value||today();if(!n)return toast('Enter an event name.');closeM();mut(()=>{ev().name=n;ev().date=dt},true);break}
 case 'delev':if(Object.keys(S.events).length<2)return toast('You need at least one event.');if(confirm('Delete this event and its participants?')){closeM();mut(()=>{delete S.events[S.current];S.current=Object.keys(S.events)[0]},true)}break;
-case 'lock':mut(()=>{ev().locked=!ev().locked},true);break;
+case 'delevid':if(Object.keys(S.events).length<2)return toast('You need at least one event.');if(confirm('Delete "'+S.events[d.id].name+'" and its participants?')){mut(()=>{delete S.events[d.id];if(S.current==d.id)S.current=Object.keys(S.events)[0]},true);evList()}break;
+  case 'lock':mut(()=>{ev().locked=!ev().locked},true);break;
 case 'add':pform();break;
 case 'edit':pform(d.id);break;
 case 'g':{const on=t.classList.contains('on');document.querySelectorAll('.gbtn').forEach(b=>b.classList.remove('on'));if(!on)t.classList.add('on');break}
@@ -234,7 +236,8 @@ const TR={fil:{
 }};
 let LANG='en';try{LANG=localStorage.getItem('att_lang')||'en'}catch(e){}
 Object.assign(TR.fil,{'Present':'Dumalo','Late':'Huli','Absent':'Wala','Account':'Account','All':'Lahat','Name A to Z':'Pangalan A hanggang Z','Name Z to A':'Pangalan Z hanggang A','Newest first':'Pinakabago muna','Oldest first':'Pinakaluma muna','By status':'Ayon sa status','Open':'Bukas','Locked':'Naka-lock'});
-const trW=w=>{const d=TR[LANG];return d&&d[w]||w};
+Object.assign(TR.fil,{'Delete':'Burahin'});
+    const trW=w=>{const d=TR[LANG];return d&&d[w]||w};
 const PAT={fil:[
 [/^Date: (.*)$/,(m,a)=>'Petsa: '+a],
 [/^Status: (.*)$/,(m,a)=>'Katayuan: '+trW(a)],
