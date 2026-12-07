@@ -324,5 +324,6 @@ if(!u){lsDel('att_dirty');S=Object.assign(fresh(),{theme:S.theme});undo=[];redo=
 document.getElementById('login').classList.remove('wait');document.getElementById('login').classList.toggle('on',!u);window.render()})}
 else window.render();
   </script>
+<script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
 </body>
 </html>
