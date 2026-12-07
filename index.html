@@ -82,6 +82,7 @@ nav button.on{background:var(--chip);color:#6f93ff}
 #login .lk{background:none;border:0;color:var(--blue);padding:10px;font-size:15px}
 #login.wait .box{visibility:hidden}
   .or{text-align:center;color:var(--mut);margin:12px 0}
+#chips{overflow-x:auto;scrollbar-width:none}#chips .chip{flex:0 0 auto;padding:15px 18px}
 </style>
 </head>
 <body>
@@ -150,10 +151,10 @@ set(){return `<div class="card"><h3>Appearance</h3><div class="row"><button clas
 <div class="card"><h3>Data</h3><div class="row" style="margin-bottom:10px"><button class="btn blue" data-a="save">Save now</button><button class="btn" data-a="csv">Export CSV</button></div><div class="row" style="margin-bottom:10px"><button class="btn green" data-a="backup">Backup</button><button class="btn orange" data-a="restore">Restore</button></div><button class="btn red big" data-a="clear">Clear all data</button><p class="mut">Backup saves a file to your Downloads. Restore also reads backups made by your Pydroid app.</p></div>`}};
 function render(){document.documentElement.dataset.theme=S.theme;const e=ev();$('#hn').textContent=e.name;$('#hd').textContent=e.date+(e.locked?' (locked)':'');$('#un').disabled=!undo.length;$('#re').disabled=!redo.length;
 $('#view').innerHTML=VIEWS[tab]();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==tab));$('#fab').style.display=tab=='part'?'flex':'none';if(tab=='part')renderList()}
-function renderList(){let ents=Object.entries(P());const cc=k=>k=='all'?ents.length:ents.filter(x=>x[1].status==k).length;
-$('#chips').innerHTML=['all','Present','Late','Absent'].map(k=>`<button class="chip ${filter==k?'on':''}" data-a="filter" data-v="${k}">${k=='all'?'All':k} ${cc(k)}</button>`).join('');
+function renderList(){let ents=Object.entries(P());const cc=k=>k=='all'?ents.length:ents.filter(x=>x[1].status==k||x[1].gender==k).length;
+$('#chips').innerHTML=['all','Present','Late','Absent','Male','Female'].map(k=>`<button class="chip ${filter==k?'on':''}" data-a="filter" data-v="${k}">${k=='all'?'All':k} ${cc(k)}</button>`).join('');
 $('#sortb').textContent='Sort: '+SORTS[sortI];const s=q.trim().toLowerCase();
-const all=ents.length;ents=ents.filter(([,p])=>(filter=='all'||p.status==filter)&&(!s||[p.name,p.contact,p.email].join(' ').toLowerCase().includes(s))).sort(CMP[sortI]);
+const all=ents.length;ents=ents.filter(([,p])=>(filter=='all'||p.status==filter||p.gender==filter)&&(!s||[p.name,p.contact,p.email].join(' ').toLowerCase().includes(s))).sort(CMP[sortI]);
 $('#list').innerHTML=ents.length?ents.map(([k,p])=>`<button class="pc" data-a="open" data-id="${esc(k)}"><span class="n">${esc(p.name)}</span><span class="bd" style="background:${COL[p.status]}">${p.status}</span></button>`).join(''):`<p class="mut" style="text-align:center;margin-top:40px">${all?'No match.':'No participants yet. Tap + to add.'}</p>`}
 function pform(id){const p=id?P()[id]:{name:'',contact:'',email:'',gender:''};
 modal(`<h2>${id?'Edit participant':'Add participant'}</h2><input class="in" id="f_n" placeholder="Full name" value="${esc(p.name)}"><input class="in" id="f_c" type="tel" placeholder="Contact number" value="${esc(p.contact)}"><input class="in" id="f_e" type="email" placeholder="Email (optional)" value="${esc(p.email)}"><div class="row" style="margin-bottom:12px"><button class="btn gbtn ${p.gender=='Male'?'on':''}" data-a="g" data-v="Male">Male</button><button class="btn gbtn f ${p.gender=='Female'?'on':''}" data-a="g" data-v="Female">Female</button></div><div class="row"><button class="btn" data-a="close">Cancel</button><button class="btn blue" data-a="savep" data-id="${esc(id||'')}">Save</button></div>`)}
@@ -241,7 +242,7 @@ const PAT={fil:[
 [/^Total: (.*)$/,(m,a)=>'Kabuuan: '+a],
 [/^(Male|Female|Not set) \((\d+)\)$/,(m,a,n)=>trW(a)+' ('+n+')'],
 [/^Present (\d+) \| Late (\d+) \| Absent (\d+)$/,(m,a,b,c)=>'Dumalo '+a+' | Huli '+b+' | Wala '+c],
-[/^(All|Present|Late|Absent) (\d+)$/,(m,a,n)=>trW(a)+' '+n],
+[/^(All|Present|Late|Absent|Male|Female) (\d+)$/,(m,a,n)=>trW(a)+' '+n],
 [/^Sort: (.*)$/,(m,a)=>'Ayos: '+trW(a)],
 [/^(.+) \| (\d+) people \| P (\d+) L (\d+) A (\d+) \| (.+)$/,(m,d,n,p,l,a,r)=>d+' | '+n+' tao | D '+p+' H '+l+' W '+a+' | '+r],
 [/^Gender: (.*)$/,(m,a)=>'Kasarian: '+trW(a)],
