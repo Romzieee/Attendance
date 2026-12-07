@@ -218,7 +218,15 @@ $('#rf').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;co
 r.onload=()=>{let d;try{d=norm(JSON.parse(r.result))}catch(x){return toast('That file is not a valid backup.')}
 if(!confirm('Replace all current data with this backup?'))return;mut(()=>{S.events=d.events;S.current=d.current;S.next_event=d.next_event},true);toast('Backup restored')};
 r.readAsText(f);e.target.value=''});
-const TR={fil:{'Undo':'I-undo','Redo':'Ulitin','Save':'I-save','Participants':'Mga Kalahok','Summary':'Buod','Settings':'Mga Setting','Language':'Wika'}};
+const TR={fil:{
+'Undo':'I-undo','Redo':'Ulitin','Save':'I-save','Participants':'Mga Kalahok','Summary':'Buod','Settings':'Mga Setting','Language':'Wika',
+'Events':'Mga Event','Edit event':'I-edit ang event','Lock':'I-lock','Unlock':'I-unlock','Total':'Kabuuan','Male':'Lalaki','Female':'Babae','Add participant':'Magdagdag ng kalahok','View all (A to Z)':'Tingnan lahat (A hanggang Z)',
+'Search name, contact or email':'Maghanap ng pangalan, contact o email','Bulk add':'Maramihang dagdag','Delete all':'Burahin lahat','No participants yet. Tap + to add.':'Wala pang kalahok. I-tap ang + para magdagdag.','No match.':'Walang tugma.',
+'Overall participants':'Lahat ng kalahok','Not set':'Hindi nakatakda','By gender':'Ayon sa kasarian','Attendance history':'Kasaysayan ng attendance','Copy summary text':'Kopyahin ang buod','Export CSV':'I-export ang CSV',
+'Appearance':'Itsura','Dark':'Madilim','Light':'Maliwanag','Save now':'I-save ngayon','Restore':'I-restore','Clear all data':'Burahin lahat ng data','Backup saves a file to your Downloads. Restore also reads backups made by your Pydroid app.':'Ang Backup ay nagse-save ng file sa iyong Downloads. Nababasa rin ng Restore ang mga backup mula sa Pydroid app mo.',
+'Sign in with Google':'Mag-sign in gamit ang Google','Sign out':'Mag-sign out','Delete account':'Burahin ang account','Synced':'Naka-sync','Sign in to keep your data the same on all your devices.':'Mag-sign in para pareho ang data mo sa lahat ng device.','Sign in to continue':'Mag-sign in para magpatuloy','or':'o','Sign in':'Mag-sign in','Create account':'Gumawa ng account','Forgot password?':'Nakalimutan ang password?',
+'Edit participant':'I-edit ang kalahok','Full name':'Buong pangalan','Email (optional)':'Email (opsyonal)','Cancel':'Kanselahin','Close':'Isara','Edit':'I-edit','Remove':'Alisin','New event':'Bagong event','Event name':'Pangalan ng event','Delete this event':'Burahin ang event na ito','Add all':'Idagdag lahat','Saved':'Na-save'
+}};
 let LANG='en';try{LANG=localStorage.getItem('att_lang')||'en'}catch(e){}
 const trT=s=>{const d=TR[LANG];const t=s.trim();return d&&d[t]?s.replace(t,()=>d[t]):s};
 const rec=new WeakMap();
