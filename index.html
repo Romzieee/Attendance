@@ -228,7 +228,23 @@ const TR={fil:{
 'Edit participant':'I-edit ang kalahok','Full name':'Buong pangalan','Email (optional)':'Email (opsyonal)','Cancel':'Kanselahin','Close':'Isara','Edit':'I-edit','Remove':'Alisin','New event':'Bagong event','Event name':'Pangalan ng event','Delete this event':'Burahin ang event na ito','Add all':'Idagdag lahat','Saved':'Na-save'
 }};
 let LANG='en';try{LANG=localStorage.getItem('att_lang')||'en'}catch(e){}
-const trT=s=>{const d=TR[LANG];const t=s.trim();return d&&d[t]?s.replace(t,()=>d[t]):s};
+Object.assign(TR.fil,{'Present':'Dumalo','Late':'Huli','Absent':'Wala','Account':'Account','All':'Lahat','Name A to Z':'Pangalan A hanggang Z','Name Z to A':'Pangalan Z hanggang A','Newest first':'Pinakabago muna','Oldest first':'Pinakaluma muna','By status':'Ayon sa status','Open':'Bukas','Locked':'Naka-lock'});
+const trW=w=>{const d=TR[LANG];return d&&d[w]||w};
+const PAT={fil:[
+[/^Date: (.*)$/,(m,a)=>'Petsa: '+a],
+[/^Status: (.*)$/,(m,a)=>'Katayuan: '+trW(a)],
+[/^Attendance rate: (.*)$/,(m,a)=>'Antas ng attendance: '+a],
+[/^Total: (.*)$/,(m,a)=>'Kabuuan: '+a],
+[/^(Male|Female|Not set) \((\d+)\)$/,(m,a,n)=>trW(a)+' ('+n+')'],
+[/^Present (\d+) \| Late (\d+) \| Absent (\d+)$/,(m,a,b,c)=>'Dumalo '+a+' | Huli '+b+' | Wala '+c],
+[/^(All|Present|Late|Absent) (\d+)$/,(m,a,n)=>trW(a)+' '+n],
+[/^Sort: (.*)$/,(m,a)=>'Ayos: '+trW(a)],
+[/^(.+) \| (\d+) people \| P (\d+) L (\d+) A (\d+) \| (.+)$/,(m,d,n,p,l,a,r)=>d+' | '+n+' tao | D '+p+' H '+l+' W '+a+' | '+r],
+[/^Gender: (.*)$/,(m,a)=>'Kasarian: '+trW(a)],
+[/^Check-in: (.*)$/,(m,a)=>'Oras ng pagdating: '+a],
+[/^Added (\d+)(?:, skipped (\d+))?$/,(m,a,b)=>'Naidagdag: '+a+(b?', nilaktawan: '+b:'')]
+]};
+const trT=s=>{const d=TR[LANG];if(!d)return s;const t=s.trim();let o=d.hasOwnProperty(t)?d[t]:undefined;if(o===undefined){for(const[re,fn]of PAT[LANG]||[]){if(re.test(t)){o=t.replace(re,fn);break}}}return o===undefined?s:s.replace(t,()=>o)};
 const rec=new WeakMap();
 const obs=new MutationObserver(()=>applyLang());
 function applyLang(){obs.disconnect();const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
