@@ -131,7 +131,7 @@ function doUndo(){if(!undo.length)return;redo.push(core());setCore(undo.pop());s
 function doRedo(){if(!redo.length)return;undo.push(core());setCore(redo.pop());save();render()}
 const cnt=l=>({n:l.length,P:l.filter(p=>p.status=='Present').length,L:l.filter(p=>p.status=='Late').length,A:l.filter(p=>p.status=='Absent').length});
 const rate=c=>c.n?((c.P+c.L)/c.n*100).toFixed(1):'0.0';
-const stat=(n,l,c)=>`<div data-a="goto" data-v="${l}" class="stat" style="background:var(--${c})"><b>${n}</b>${l}</div>`;
+const stat=(n,l,c)=>`<div data-a="goto" data-v="${l}" class="stat" style="background:var(--${c})"><b>${n}</b>${l}<small style="display:block;opacity:.8;font-size:13px">View →</small></div>`;
 const bar=(l,n,t,c)=>`<div class="bar"><span>${l}</span><div class="trk"><i style="width:${t?n/t*100:0}%;background:var(--${c})"></i></div><b>${n}</b></div>`;
 function modal(h){$('#modal').innerHTML='<div class="sheet">'+h+'</div>';$('#modal').classList.add('on')}
 function anim(){const v=$('#view');v.classList.remove('swap');void v.offsetWidth;v.classList.add('swap');v.querySelectorAll('.pc').forEach((el,i)=>el.style.animationDelay=Math.min(i,10)*40+'ms');setTimeout(()=>v.classList.remove('swap'),1200)}
@@ -140,7 +140,7 @@ const VIEWS={
 home(){const e=ev(),a=Object.values(P()),c=cnt(a),m=a.filter(p=>p.gender=='Male').length,f=a.filter(p=>p.gender=='Female').length;
 return `<div class="card"><h2>${esc(e.name)}</h2><p class="mut">Date: ${esc(e.date)}</p><p class="mut">Status: ${e.locked?'Locked':'Open'}</p><div class="row"><button class="btn blue" data-a="events">Events</button><button class="btn" data-a="editev">Edit event</button><button class="btn orange" data-a="lock">${e.locked?'Unlock':'Lock'}</button></div></div>
 <div class="grid">${stat(c.n,'Total','blue')}${stat(c.P,'Present','green')}${stat(c.L,'Late','orange')}${stat(c.A,'Absent','red')}${stat(m,'Male','blue')}${stat(f,'Female','pink')}</div>
-<div class="card"><h3>Attendance rate: ${rate(c)}%</h3>${bar('',c.P+c.L,c.n,'green')}</div>
+<div class="card"  data-a="tab" data-v="sum"><h3>Attendance rate: ${rate(c)}%</h3>${bar('',c.P+c.L,c.n,'green')}<p class="mut" style="margin:8px 0 0">View summary →</p></div>
 <button class="btn blue big" data-a="add">Add participant</button><button class="btn big" data-a="viewall">View all (A to Z)</button>`},
 part(){return `<div class="search"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><input id="q" placeholder="Search name, contact or email" value="${esc(q)}"></div>
 <div class="row" id="chips" style="margin:12px 0"></div>
