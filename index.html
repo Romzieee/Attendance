@@ -131,7 +131,7 @@ function doUndo(){if(!undo.length)return;redo.push(core());setCore(undo.pop());s
 function doRedo(){if(!redo.length)return;undo.push(core());setCore(redo.pop());save();render()}
 const cnt=l=>({n:l.length,P:l.filter(p=>p.status=='Present').length,L:l.filter(p=>p.status=='Late').length,A:l.filter(p=>p.status=='Absent').length});
 const rate=c=>c.n?((c.P+c.L)/c.n*100).toFixed(1):'0.0';
-const stat=(n,l,c)=>`<div class="stat" style="background:var(--${c})"><b>${n}</b>${l}</div>`;
+const stat=(n,l,c)=>`<div data-a="goto" data-v="${l}" class="stat" style="background:var(--${c})"><b>${n}</b>${l}</div>`;
 const bar=(l,n,t,c)=>`<div class="bar"><span>${l}</span><div class="trk"><i style="width:${t?n/t*100:0}%;background:var(--${c})"></i></div><b>${n}</b></div>`;
 function modal(h){$('#modal').innerHTML='<div class="sheet">'+h+'</div>';$('#modal').classList.add('on')}
 function anim(){const v=$('#view');v.classList.remove('swap');void v.offsetWidth;v.classList.add('swap');v.querySelectorAll('.pc').forEach((el,i)=>el.style.animationDelay=Math.min(i,10)*40+'ms');setTimeout(()=>v.classList.remove('swap'),1200)}
@@ -244,7 +244,7 @@ case 'delev':if(Object.keys(S.events).length<2)return toast('You need at least o
 case 'delevid':if(Object.keys(S.events).length<2)return toast('You need at least one event.');if(confirm('Delete "'+S.events[d.id].name+'" and its participants?')){mut(()=>{delete S.events[d.id];if(S.current==d.id)S.current=Object.keys(S.events)[0]},true);evList()}break;
   case 'hist':{const v=S.events[d.id];if(!v)break;const L=Object.values(v.participants).sort((a,b)=>a.name.localeCompare(b.name)),x=cnt(L);modal(`<h2>${esc(v.name)}</h2><p class="mut">${esc(v.date)} | ${x.n} people | ${rate(x)}%</p><p>Present ${x.P} | Late ${x.L} | Absent ${x.A}</p><input class="in" placeholder="Search name" oninput="const s=this.value.toLowerCase();document.querySelectorAll('[data-n]').forEach(r=>r.style.display=r.dataset.n.includes(s)?'':'none')">${L.map(p=>`<div class="row" data-n="${esc(p.name.toLowerCase())}" style="margin-bottom:6px"><span>${esc(p.name)}</span><span class="bd" style="background:${COL[p.status]}">${p.status}</span></div>`).join('')}<div class="row" style="margin-top:12px"><button class="btn red" data-a="delhist" data-id="${esc(d.id)}">Delete</button><button class="btn" data-a="close">Close</button></div>`);break}
 case 'delhist':if(Object.keys(S.events).length<2)return toast('You need at least one event.');if(confirm('Delete "'+S.events[d.id].name+'" and its participants?')){closeM();mut(()=>{delete S.events[d.id];if(S.current==d.id)S.current=Object.keys(S.events)[0]},true)}break;
- case 'share':if(navigator.share)navigator.share({title:ev().name,text:sumText()}).catch(()=>{});else copyText(sumText());break; case 'lock':mut(()=>{ev().locked=!ev().locked},true);break;
+ case 'goto':filter=d.v=='Total'?'all':d.v;q='';tab='part';render();anim();$('main').scrollTop=0;break;case 'share':if(navigator.share)navigator.share({title:ev().name,text:sumText()}).catch(()=>{});else copyText(sumText());break; case 'lock':mut(()=>{ev().locked=!ev().locked},true);break;
 case 'add':pform();break;
 case 'edit':pform(d.id);break;
 case 'g':{const on=t.classList.contains('on');document.querySelectorAll('.gbtn').forEach(b=>b.classList.remove('on'));if(!on)t.classList.add('on');break}
