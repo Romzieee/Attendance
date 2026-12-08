@@ -321,7 +321,7 @@ applyLang();
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,deleteUser}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,reload}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import{getFirestore,doc,setDoc,deleteDoc,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import{getFirestore,doc,setDoc,deleteDoc,onSnapshot,getDoc,updateDoc,arrayUnion}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyBHSWeOGzaBJu3B1jcvVrzpHerduSCjoV0",
   authDomain: "attendance-43a60.firebaseapp.com",
@@ -382,6 +382,40 @@ if(!u){lsDel('att_dirty');S=Object.assign(fresh(),{theme:S.theme});undo=[];redo=
                             if(u){ref=doc(db,'users',u.uid);setStatus('Connecting...');unsub=onSnapshot(ref,onSnap,err=>setStatus('Sync error: '+(err.code||'error')))}
 document.getElementById('login').classList.remove('wait');document.getElementById('login').classList.toggle('on',!u);window.render()})}
 else window.render();
+    const SH={};
+const pick=e=>({name:e.name,date:e.date,locked:!!e.locked,next_id:e.next_id,participants:e.participants});
+const shErr=x=>setStatus('Share error: '+(x.code||'error'));
+function watch(){
+if(SH.uid!==(user&&user.uid)){for(const k in SH){if(SH[k]&&SH[k].un)SH[k].un()}for(const k in SH)delete SH[k];SH.uid=user&&user.uid}
+if(!user)return;
+for(const e of Object.values(S.events)){
+const id=e.shared;if(!id||SH[id])continue;
+SH[id]={last:''};
+SH[id].un=onSnapshot(doc(db,'events',id),s=>{
+if(s.metadata.hasPendingWrites||!s.exists())return;
+const k=Object.keys(S.events).find(x=>S.events[x].shared===id);if(!k)return;
+const d=pick(s.data());
+if(JSON.stringify(d)===JSON.stringify(pick(S.events[k])))return;
+SH[id].last=JSON.stringify(d);
+Object.assign(S.events[k],d);oldSave();push();window.render()
+},shErr)}}
+const prevSave=window.save;
+window.save=function(){prevSave();if(!user)return;for(const e of Object.values(S.events)){const id=e.shared;if(!id||!SH[id])continue;const j=JSON.stringify(pick(e));if(SH[id].last===j)continue;SH[id].last=j;updateDoc(doc(db,'events',id),pick(e)).catch(shErr)}};
+async function shareEv(){
+if(!user)return toast('Sign in first');
+const e=ev();
+try{if(!e.shared){const id=crypto.randomUUID().replace(/-/g,'');await setDoc(doc(db,'events',id),Object.assign({owner:user.uid,members:[user.uid]},pick(e)));e.shared=id;oldSave();push();watch()}}catch(x){return toast('Share failed: '+(x.code||'error'))}
+const link=location.origin+location.pathname+'?join='+e.shared;
+if(navigator.share)navigator.share({title:e.name,text:'Join my event',url:link}).catch(()=>{});
+else navigator.clipboard.writeText(link).then(()=>toast('Invite link copied'))}
+async function joinEv(){
+const id=new URLSearchParams(location.search).get('join');
+const clean=()=>history.replaceState(null,'',location.origin+location.pathname);
+if(!id||!user)return;
+if(Object.values(S.events).some(e=>e.shared===id)){clean();return}
+try{const r=doc(db,'events',id),s=await getDoc(r);if(!s.exists())return toast('Invite not found');const d=s.data();if(!d.members.includes(user.uid))await updateDoc(r,{members:arrayUnion(user.uid)});const k='E'+S.next_event++;S.events[k]=Object.assign(pick(d),{shared:id});S.current=k;oldSave();push();watch();window.render();clean();toast('Event joined')}catch(x){toast('Join failed: '+(x.code||'error'))}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a="shev"]');if(b&&ok)shareEv()});
+setInterval(()=>{if(!user)return;watch();if(location.search.includes('join=')&&status==='Synced'&&!SH.j){SH.j=1;joinEv()}},2000);
   </script>
 <script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
 </body>
